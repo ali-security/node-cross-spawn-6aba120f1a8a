@@ -5,8 +5,16 @@ node_js:
   - '5.6'
   - '5.7'
   - '6'
-  - 'node'
-  - 'lts/*'
-after_success:
-  - "npm i codecov"
-  - "node_modules/.bin/codecov"
+  - '20'
+cache: false
+# plain-text jest output, so each leg's "Tests: N passed" summary is readable in the log
+env:
+  global:
+    - FORCE_COLOR=0
+# jest@22 (the devDependency) requires Node >= 6, so the Node 4/5 legs run the same suite
+# with jest@21, resolved against the registry as of the 6.0.5 release; npm@3 mirrors appveyor.yml
+before_install:
+  - case "$TRAVIS_NODE_VERSION" in 4*|5*) npm config set registry "https://:2018-03-02T00%3A00%3A00.000Z@time-machines-npm.sealsecurity.io/" && npm install -g npm@3 ;; esac
+install:
+  - npm install
+  - case "$TRAVIS_NODE_VERSION" in 4*|5*) rm -rf node_modules/jest* node_modules/babel-jest node_modules/babel-preset-jest node_modules/babel-plugin-jest-hoist && npm install jest@21 babel-jest@21 ;; esac

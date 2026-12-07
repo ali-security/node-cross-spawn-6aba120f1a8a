@@ -247,7 +247,8 @@ run.methods.forEach((method) => {
                 expect(err.message).toMatch('ENOENT');
                 expect(err.message).not.toMatch('undefined');
                 expect(err.code).toBe('ENOENT');
-                expect(err.errno).toBe('ENOENT');
+                // Node >= 13 reports a native spawn error's errno as a number (e.g. -2), not the code string
+                expect(typeof err.errno === 'number' ? require('util').getSystemErrorName(err.errno) : err.errno).toBe('ENOENT');
                 expect(err.syscall).toMatch(syscall);
                 expect(err.syscall).not.toMatch('undefined');
                 expect(err.path).toMatch('somecommandthatwillneverexist');
